@@ -198,12 +198,34 @@
             <span class="answer-label">我的答案 = </span>
             <input type="text" id="p-answer-input" class="answer-input"
                    placeholder="例: 3/4 或 1 2/3" inputmode="text" autocomplete="off">
+            <span id="p-answer-preview" class="answer-preview"></span>
           </div>
           <div class="answer-actions">
             <button class="btn-secondary" onclick="app.submitPracticeAnswer()">✅ 提交</button>
+            <button class="btn-secondary btn-frac" onclick="app.toggleFractionInput('practice')">🧮 分数</button>
             <button class="btn-secondary btn-camera" onclick="app.openCamera('practice')">📷 拍照</button>
             <button class="btn-secondary btn-hint" onclick="app.getPracticeHint()">💡 提示</button>
             <button class="btn-secondary btn-skip" onclick="app.skipPracticeQuestion()">⏭️ 跳过</button>
+          </div>
+          <!-- 分数输入面板 -->
+          <div id="practice-frac-panel" class="frac-input-panel hidden">
+            <div class="frac-input-body">
+              <div class="frac-input-row">
+                <div class="frac-input-whole">
+                  <label>整数</label>
+                  <input type="number" id="p-frac-whole" class="frac-input-num" min="0" value="" placeholder="0">
+                </div>
+                <div class="frac-input-frac">
+                  <input type="number" id="p-frac-num" class="frac-input-num" min="0" placeholder="分子">
+                  <div class="frac-bar"></div>
+                  <input type="number" id="p-frac-den" class="frac-input-num" min="1" placeholder="分母">
+                </div>
+              </div>
+              <div class="frac-input-btns">
+                <button class="btn-secondary" onclick="app.insertFraction('practice')">✅ 插入答案</button>
+                <button class="btn-secondary" onclick="app.clearFractionInput('practice')">🗑️ 清空</button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -346,12 +368,34 @@
             <span class="answer-label">我的答案 = </span>
             <input type="text" id="q-answer-input" class="answer-input"
                    placeholder="例: 3/4 或 1 2/3" inputmode="text" autocomplete="off">
+            <span id="q-answer-preview" class="answer-preview"></span>
           </div>
           <div class="answer-actions">
             <button class="btn-secondary" onclick="app.submitQuizAnswer()">✅ 提交</button>
+            <button class="btn-secondary btn-frac" onclick="app.toggleFractionInput('quiz')">🧮 分数</button>
             <button class="btn-secondary btn-camera" onclick="app.openCamera('quiz')">📷 拍照</button>
             <button class="btn-secondary btn-hint" onclick="app.getQuizHint()">💡 提示</button>
             <button class="btn-secondary btn-skip" onclick="app.skipQuizQuestion()">⏭️ 跳过</button>
+          </div>
+          <!-- 分数输入面板 -->
+          <div id="quiz-frac-panel" class="frac-input-panel hidden">
+            <div class="frac-input-body">
+              <div class="frac-input-row">
+                <div class="frac-input-whole">
+                  <label>整数</label>
+                  <input type="number" id="q-frac-whole" class="frac-input-num" min="0" value="" placeholder="0">
+                </div>
+                <div class="frac-input-frac">
+                  <input type="number" id="q-frac-num" class="frac-input-num" min="0" placeholder="分子">
+                  <div class="frac-bar"></div>
+                  <input type="number" id="q-frac-den" class="frac-input-num" min="1" placeholder="分母">
+                </div>
+              </div>
+              <div class="frac-input-btns">
+                <button class="btn-secondary" onclick="app.insertFraction('quiz')">✅ 插入答案</button>
+                <button class="btn-secondary" onclick="app.clearFractionInput('quiz')">🗑️ 清空</button>
+              </div>
+            </div>
           </div>
         </div>
 

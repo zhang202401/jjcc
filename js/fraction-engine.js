@@ -453,8 +453,13 @@ const FractionEngine = (() => {
 
       /* ======= 假→带 ======= */
       case 'improperToMixed': {
-        const whole = randInt(2, 5), num = randInt(1, 6), den = randInt(2, 6);
-        a = new Fraction(whole * den + num, den).simplify();
+        let whole, num, den;
+        let tries = 0;
+        do {
+          whole = randInt(2, 5); num = randInt(1, 6); den = randInt(2, 6);
+          a = new Fraction(whole * den + num, den).simplify();
+          tries++;
+        } while (a.isWhole() && tries < 20);
         answer = a.clone();
         const m = a.toMixed();
         steps = [
@@ -470,8 +475,13 @@ const FractionEngine = (() => {
 
       /* ======= 带→假 ======= */
       case 'mixedToImproper': {
-        const whole = randInt(2, 5), num = randInt(1, 6), den = randInt(2, 6);
-        answer = new Fraction(whole * den + num, den).simplify();
+        let whole, num, den;
+        let tries = 0;
+        do {
+          whole = randInt(2, 5); num = randInt(1, 6); den = randInt(2, 6);
+          answer = new Fraction(whole * den + num, den).simplify();
+          tries++;
+        } while (answer.isWhole() && tries < 20);
         a = answer.clone();
         answerImproper = true;
         const m = a.toMixed();

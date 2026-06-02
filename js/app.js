@@ -146,6 +146,31 @@
       $(containerId).innerHTML = html;
     },
 
+    // Convert fraction text like "3/4" or "1 2/3" to HTML with fraction bars
+    formatFrac(text) {
+      if (!text) return '';
+      if (text.includes(' 和 ')) {
+        return text.split(' 和 ').map(t => this.formatFrac(t)).join('<span style="margin:0 6px;">和</span>');
+      }
+      const m = text.match(/^(-?\d+)\s+(\d+)\/(\d+)$/);
+      if (m) return `${m[1]}&nbsp;<span class="frac-display"><span class="num">${m[2]}</span><span class="den">${m[3]}</span></span>`;
+      const f = text.match(/^(-?\d+)\/(\d+)$/);
+      if (f) return `<span class="frac-display"><span class="num">${f[1]}</span><span class="den">${f[2]}</span></span>`;
+      return text;
+    },
+
+    // Replace inline fraction patterns within a larger string
+    formatFracInline(text) {
+      if (!text) return '';
+      let r = text.replace(/(\d+)\s+(\d+)\/(\d+)/g, (_, w, n, d) =>
+        `${w}&nbsp;<span class="frac-display"><span class="num">${n}</span><span class="den">${d}</span></span>`
+      );
+      r = r.replace(/(\d+)\/(\d+)/g, (_, n, d) =>
+        `<span class="frac-display"><span class="num">${n}</span><span class="den">${d}</span></span>`
+      );
+      return r;
+    },
+
     // =====================================================
     // PRACTICE MODE
     // =====================================================
@@ -198,9 +223,13 @@
       input.disabled = false;
       $('p-feedback').classList.add('hidden');
       $('p-hint-box').classList.add('hidden');
+      $('practice-frac-panel').classList.add('hidden');
+      $('p-answer-preview').innerHTML = '';
       $('p-next-btn').classList.add('hidden');
       state.practiceAnswered = false;
       input.focus();
+      // Clear preview on manual input
+      input.oninput = () => { $('p-answer-preview').innerHTML = ''; };
     },
 
     updatePracticeStats() {
@@ -256,7 +285,7 @@
 
       // Always show detailed local steps (zero token cost, most detailed)
       $('p-hint-content').innerHTML = q.steps.map(line =>
-        `<div class="step">${line}</div>`
+        `<div class="step">${app.formatFracInline(line)}</div>`
       ).join('');
     },
 
@@ -357,10 +386,14 @@
       input.value = '';
       input.disabled = false;
       $('q-feedback').classList.add('hidden');
+      $('q-hint-box').classList.add('hidden');
+      $('quiz-frac-panel').classList.add('hidden');
+      $('q-answer-preview').innerHTML = '';
       $('q-next-btn').classList.add('hidden');
       state.quizAnswered = false;
       input.focus();
       $('q-total').textContent = state.quizTotal;
+      input.oninput = () => { $('q-answer-preview').innerHTML = ''; };
     },
 
     updateQuizStats() {
@@ -440,8 +473,68 @@
       const q = state.quizQuestions[state.quizIndex];
       $('q-hint-box').classList.remove('hidden');
       $('q-hint-content').innerHTML = q.steps.map(line =>
-        `<div class="step">${line}</div>`
+        `<div class="step">${app.formatFracInline(line)}</div>`
       ).join('');
+    },
+
+    // =====================================================
+    // FRACTION INPUT PANEL
+    // =====================================================
+    toggleFractionInput(mode) {
+      const panelId = mode === 'practice' ? 'practice-frac-panel' : 'quiz-frac-panel';
+      const panel = $(panelId);
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      // Focus numerator when opening
+      if (!panel.classList.contains('hidden')) {
+        const numId = mode === 'practice' ? 'p-frac-num' : 'q-frac-num';
+        setTimeout(() => $(numId).focus(), 100);
+      }
+    },
+
+    insertFraction(mode) {
+      const prefix = mode === 'practice' ? 'p' : 'q';
+      const whole = $(`${prefix}-frac-whole`).value.trim();
+      const num = $(`${prefix}-frac-num`).value.trim();
+      const den = $(`${prefix}-frac-den`).value.trim();
+
+      if (!num || !den) {
+        this.showToast('请填写分子和分母', 'error');
+        return;
+      }
+
+      const denVal = parseInt(den, 10);
+      if (denVal === 0) {
+        this.showToast('分母不能为 0', 'error');
+        return;
+      }
+
+      // Build fraction string
+      let result;
+      if (whole && parseInt(whole, 10) !== 0) {
+        result = `${whole} ${num}/${den}`;
+      } else {
+        result = `${num}/${den}`;
+      }
+
+      // Insert into answer field
+      const inputId = mode === 'practice' ? 'p-answer-input' : 'q-answer-input';
+      $(inputId).value = result;
+
+      // Show visual preview next to input
+      const previewId = mode === 'practice' ? 'p-answer-preview' : 'q-answer-preview';
+      $(previewId).innerHTML = app.formatFrac(result);
+
+      // Close panel
+      this.toggleFractionInput(mode);
+      this.clearFractionInput(mode);
+    },
+
+    clearFractionInput(mode) {
+      const prefix = mode === 'practice' ? 'p' : 'q';
+      $(`${prefix}-frac-whole`).value = '';
+      $(`${prefix}-frac-num`).value = '';
+      $(`${prefix}-frac-den`).value = '';
     },
 
     nextQuizQuestion() {
@@ -496,9 +589,9 @@
           <div class="result-question-item">
             <span class="result-q-status">${statusIcon}</span>
             <div class="result-q-text">
-              <div class="q">${q.question}</div>
-              <div class="a">你的答案：${userAns}</div>
-              ${!correct ? `<div class="ca">正确答案：${correctAns}</div>` : ''}
+              <div class="q">${app.formatFracInline(q.question)}</div>
+              <div class="a">你的答案：${app.formatFrac(userAns)}</div>
+              ${!correct ? `<div class="ca">正确答案：${app.formatFrac(correctAns)}</div>` : ''}
             </div>
           </div>
         `;
@@ -556,14 +649,14 @@
       if (result.correct) {
         header.className = 'feedback-header correct';
         header.textContent = '✅ 正确！回答得很好！';
-        detail.innerHTML = `<p>答案 ${result.parsed ? result.parsed.toString() : ''} 正确！</p>`;
+        detail.innerHTML = `<p>答案 ${result.parsed ? app.formatFrac(result.parsed.toString()) : ''} 正确！</p>`;
       } else {
         header.className = 'feedback-header wrong';
         header.textContent = '❌ 再想想';
         if (result.parsed) {
-          detail.innerHTML = `<p>你的答案：${result.parsed.toString()}，正确答案：${result.displayAnswer}</p>`;
+          detail.innerHTML = `<p>你的答案：${app.formatFrac(result.parsed.toString())}，正确答案：${app.formatFrac(result.displayAnswer)}</p>`;
         } else {
-          detail.innerHTML = `<p>无法识别你的答案，请用 "a/b" 或 "a b/c" 格式输入。正确答案：${result.displayAnswer}</p>`;
+          detail.innerHTML = `<p>无法识别你的答案。<br>正确答案：${app.formatFrac(result.displayAnswer)}</p>`;
         }
       }
 
@@ -572,7 +665,7 @@
         const stepsEl = $(`${prefix}-steps`);
         if (stepsEl) {
           stepsEl.innerHTML = '<div style="font-weight:600;margin-bottom:6px;">📝 详细解题过程：</div>' +
-            question.steps.map(line => `<div class="step">${line}</div>`).join('');
+            question.steps.map(line => `<div class="step">${app.formatFracInline(line)}</div>`).join('');
         }
       }
     },
