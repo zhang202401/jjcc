@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>五年级分数运算 · AI训练</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧮</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ========== LOADING OVERLAY ========== -->
+  <div id="loading-overlay" class="loading-overlay hidden">
+    <div class="loading-spinner"></div>
+    <p id="loading-text">加载中...</p>
+  </div>
+
+  <!-- ========== TOAST ========== -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ========== 设置密码弹窗 ========== -->
+  <div id="settings-password-modal" class="modal-backdrop hidden">
+    <div class="modal-content" style="max-width:360px;">
+      <div class="modal-header">
+        <h3>🔒 设置需要密码</h3>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <p style="margin-bottom:14px;color:var(--text-light);">请输入管理密码以进入设置</p>
+        <input type="password" id="settings-password-input" class="form-input"
+               placeholder="请输入密码" style="font-size:1.3rem;letter-spacing:4px;text-align:center;"
+               maxlength="20" autocomplete="off">
+        <div id="settings-password-error" class="hidden" style="color:var(--danger);font-size:0.85rem;margin-top:6px;">❌ 密码错误，请重试</div>
+        <div style="display:flex;gap:8px;margin-top:14px;">
+          <button class="btn-secondary" onclick="app.closeSettingsPassword()" style="flex:1;">取消</button>
+          <button class="btn-primary" onclick="app.checkSettingsPassword()" style="flex:1;">确认</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== APP CONTAINER ========== -->
+  <div id="app">
+
+    <!-- ===== 首页 ===== -->
+    <section id="page-home" class="page active">
+      <div class="page-header">
+        <h1 class="app-title">🧮 分数运算</h1>
+        <p class="app-subtitle">AI 强化训练 · 五年级</p>
+      </div>
+      <div class="home-body">
+        <button class="home-card card-practice" onclick="app.navigate('practice-setup')">
+          <span class="card-icon">🎯</span>
+          <span class="card-label">单项强化</span>
+          <span class="card-desc">针对一种题型反复练习</span>
+        </button>
+        <button class="home-card card-quiz" onclick="app.navigate('quiz-setup')">
+          <span class="card-icon">📝</span>
+          <span class="card-label">综合测验</span>
+          <span class="card-desc">多种题型混合测试</span>
+        </button>
+        <button class="home-card card-history" onclick="app.navigate('history')">
+          <span class="card-icon">📊</span>
+          <span class="card-label">练习记录</span>
+          <span class="card-desc">查看历史成绩和错题</span>
+        </button>
+        <button class="home-card card-settings" onclick="app.navigate('settings')">
+          <span class="card-icon">⚙️</span>
+          <span class="card-label">设置</span>
+          <span class="card-desc">AI 接口配置</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== 单项强化 — 题型选择 ===== -->
+    <section id="page-practice-setup" class="page">
+      <div class="page-header">
+        <button class="btn-back" onclick="app.navigate('home')">← 返回</button>
+        <h2>🎯 单项强化</h2>
+      </div>
+      <div class="page-body">
+        <div class="section">
+          <h3>🧮 计算训练</h3>
+          <div class="option-grid" id="practice-types">
+            <label class="option-card selected" data-value="add">
+              <input type="radio" name="p-type" value="add" checked hidden>
+              <span class="opt-icon">➕</span>
+              <span class="opt-label">加法</span>
+            </label>
+            <label class="option-card" data-value="sub">
+              <input type="radio" name="p-type" value="sub" hidden>
+              <span class="opt-icon">➖</span>
+              <span class="opt-label">减法</span>
+            </label>
+            <label class="option-card" data-value="mul">
+              <input type="radio" name="p-type" value="mul" hidden>
+              <span class="opt-icon">✖️</span>
+              <span class="opt-label">乘法</span>
+            </label>
+            <label class="option-card" data-value="div">
+              <input type="radio" name="p-type" value="div" hidden>
+              <span class="opt-icon">➗</span>
+              <span class="opt-label">除法</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>🔄 变换训练</h3>
+          <div class="option-grid" id="practice-transform-types">
+            <label class="option-card" data-value="simplify">
+              <input type="radio" name="p-type" value="simplify" hidden>
+              <span class="opt-icon">✂️</span>
+              <span class="opt-label">约分</span>
+            </label>
+            <label class="option-card" data-value="commonDen">
+              <input type="radio" name="p-type" value="commonDen" hidden>
+              <span class="opt-icon">🔗</span>
+              <span class="opt-label">通分</span>
+            </label>
+            <label class="option-card" data-value="improperToMixed">
+              <input type="radio" name="p-type" value="improperToMixed" hidden>
+              <span class="opt-icon">⬇️</span>
+              <span class="opt-label">假→带</span>
+            </label>
+            <label class="option-card" data-value="mixedToImproper">
+              <input type="radio" name="p-type" value="mixedToImproper" hidden>
+              <span class="opt-icon">⬆️</span>
+              <span class="opt-label">带→假</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>难度</h3>
+          <div class="option-grid cols-3" id="practice-difficulty">
+            <label class="option-card selected" data-value="easy">
+              <input type="radio" name="p-diff" value="easy" checked hidden>
+              <span class="opt-label">😊 简单</span>
+            </label>
+            <label class="option-card" data-value="medium">
+              <input type="radio" name="p-diff" value="medium" hidden>
+              <span class="opt-label">🤔 中等</span>
+            </label>
+            <label class="option-card" data-value="hard">
+              <input type="radio" name="p-diff" value="hard" hidden>
+              <span class="opt-label">😤 困难</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="section">
+          <h3>题目数量</h3>
+          <div class="option-grid cols-4" id="practice-count">
+            <label class="option-card selected" data-value="5">
+              <input type="radio" name="p-count" value="5" checked hidden>
+              <span class="opt-label">5题</span>
+            </label>
+            <label class="option-card" data-value="10">
+              <input type="radio" name="p-count" value="10" hidden>
+              <span class="opt-label">10题</span>
+            </label>
+            <label class="option-card" data-value="15">
+              <input type="radio" name="p-count" value="15" hidden>
+              <span class="opt-label">15题</span>
+            </label>
+            <label class="option-card" data-value="20">
+              <input type="radio" name="p-count" value="20" hidden>
+              <span class="opt-label">20题</span>
+            </label>
+          </div>
+        </div>
+
+        <button class="btn-primary btn-large" onclick="app.startPractice()">🚀 开始练习</button>
+      </div>
+    </section>
+
+    <!-- ===== 练习进行中 ===== -->
+    <section id="page-practice" class="page">
+      <div class="page-header">
+        <button class="btn-back" onclick="app.endPractice()">← 退出</button>
+        <h2>🎯 <span id="practice-progress">1/10</span></h2>
+        <div class="header-score">✅ <span id="practice-score">0</span></div>
+      </div>
+      <div class="page-body">
+
+        <!-- 题目区域 -->
+        <div class="question-area">
+          <div class="question-number">第 <span id="p-q-index">1</span> 题</div>
+          <div class="question-text" id="p-question-text">计算：</div>
+          <div class="question-display" id="p-question-display">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- 输入区域 -->
+        <div class="answer-area">
+          <div class="answer-row">
+            <span class="answer-label">我的答案 = </span>
+            <input type="text" id="p-answer-input" class="answer-input"
+                   placeholder="例: 3/4 或 1 2/3" inputmode="text" autocomplete="off">
+          </div>
+          <div class="answer-actions">
+            <button class="btn-secondary" onclick="app.submitPracticeAnswer()">✅ 提交</button>
+            <button class="btn-secondary btn-camera" onclick="app.openCamera('practice')">📷 拍照</button>
+            <button class="btn-secondary btn-hint" onclick="app.getPracticeHint()">💡 提示</button>
+            <button class="btn-secondary btn-skip" onclick="app.skipPracticeQuestion()">⏭️ 跳过</button>
+          </div>
+        </div>
+
+        <!-- 拍照弹出 -->
+        <div id="camera-modal" class="modal-backdrop hidden">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3>📷 拍照上传答案</h3>
+              <button class="btn-close" onclick="app.closeCamera()">✕</button>
+            </div>
+            <div class="modal-body">
+              <video id="camera-feed" autoplay playsinline class="camera-feed"></video>
+              <canvas id="camera-canvas" class="camera-canvas hidden"></canvas>
+              <div class="camera-buttons">
+                <button id="btn-capture" class="btn-primary" onclick="app.capturePhoto()">📸 拍照</button>
+                <button id="btn-retake" class="btn-secondary hidden" onclick="app.retakePhoto()">🔄 重拍</button>
+                <button id="btn-upload-photo" class="btn-secondary hidden" onclick="app.uploadPhoto()">📤 识别答案</button>
+                <label class="btn-secondary" id="btn-file-upload">
+                  📂 选择图片
+                  <input type="file" accept="image/*" hidden onchange="app.handleFileUpload(event)">
+                </label>
+              </div>
+              <div id="camera-result" class="camera-result hidden">
+                <p>识别结果：<span id="camera-recognized-text"></span></p>
+                <button class="btn-primary" onclick="app.confirmCameraAnswer()">确认使用</button>
+                <button class="btn-secondary" onclick="app.rejectCameraAnswer()">重新输入</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 反馈区域 -->
+        <div id="p-feedback" class="feedback-area hidden">
+          <div class="feedback-header" id="p-feedback-header"></div>
+          <div class="feedback-detail" id="p-feedback-detail"></div>
+          <div class="feedback-steps" id="p-feedback-steps"></div>
+        </div>
+
+        <!-- 提示显示 -->
+        <div id="p-hint-box" class="hint-box hidden">
+          <div class="hint-header">💡 AI 引导</div>
+          <div class="hint-content" id="p-hint-content"></div>
+        </div>
+
+        <button id="p-next-btn" class="btn-primary btn-large hidden" onclick="app.nextPracticeQuestion()">下一题 →</button>
+      </div>
+    </section>
+
+    <!-- ===== 综合测验 — 设置 ===== -->
+    <section id="page-quiz-setup" class="page">
+      <div class="page-header">
+        <button class="btn-back" onclick="app.navigate('home')">← 返回</button>
+        <h2>📝 综合测验</h2>
+      </div>
+      <div class="page-body">
+        <div class="section">
+          <h3>包含题型</h3>
+          <div class="option-grid" id="quiz-types">
+            <label class="option-card selected" data-value="add">
+              <input type="checkbox" name="q-type" value="add" checked hidden>
+              <span class="opt-icon">➕</span>
+              <span class="opt-label">加法</span>
+            </label>
+            <label class="option-card selected" data-value="sub">
+              <input type="checkbox" name="q-type" value="sub" checked hidden>
+              <span class="opt-icon">➖</span>
+              <span class="opt-label">减法</span>
+            </label>
+            <label class="option-card selected" data-value="mul">
+              <input type="checkbox" name="q-type" value="mul" checked hidden>
+              <span class="opt-icon">✖️</span>
+              <span class="opt-label">乘法</span>
+            </label>
+            <label class="option-card selected" data-value="div">
+              <input type="checkbox" name="q-type" value="div" checked hidden>
+              <span class="opt-icon">➗</span>
+              <span class="opt-label">除法</span>
+            </label>
+          </div>
+        </div>
+        <div class="section">
+          <h3>题目数量</h3>
+          <div class="option-grid cols-4" id="quiz-count">
+            <label class="option-card" data-value="5">
+              <input type="radio" name="q-count" value="5" hidden>
+              <span class="opt-label">5题</span>
+            </label>
+            <label class="option-card selected" data-value="10">
+              <input type="radio" name="q-count" value="10" checked hidden>
+              <span class="opt-label">10题</span>
+            </label>
+            <label class="option-card" data-value="15">
+              <input type="radio" name="q-count" value="15" hidden>
+              <span class="opt-label">15题</span>
+            </label>
+            <label class="option-card" data-value="20">
+              <input type="radio" name="q-count" value="20" hidden>
+              <span class="opt-label">20题</span>
+            </label>
+          </div>
+        </div>
+        <div class="section">
+          <h3>难度</h3>
+          <div class="option-grid cols-3" id="quiz-difficulty">
+            <label class="option-card selected" data-value="easy">
+              <input type="radio" name="q-diff" value="easy" checked hidden>
+              <span class="opt-label">😊 简单</span>
+            </label>
+            <label class="option-card" data-value="medium">
+              <input type="radio" name="q-diff" value="medium" hidden>
+              <span class="opt-label">🤔 中等</span>
+            </label>
+            <label class="option-card" data-value="hard">
+              <input type="radio" name="q-diff" value="hard" hidden>
+              <span class="opt-label">😤 困难</span>
+            </label>
+          </div>
+        </div>
+        <button class="btn-primary btn-large" onclick="app.startQuiz()">🚀 开始测验</button>
+      </div>
+    </section>
+
+    <!-- ===== 测验进行中 ===== -->
+    <section id="page-quiz" class="page">
+      <div class="page-header">
+        <button class="btn-back" onclick="app.endQuiz()">← 退出</button>
+        <h2>📝 综合测验</h2>
+        <div class="header-score">✅ <span id="q-score">0</span>/<span id="q-total">0</span></div>
+      </div>
+      <div class="page-body">
+
+        <div class="question-area">
+          <div class="question-number">第 <span id="q-q-index">1</span> 题</div>
+          <div class="question-text" id="q-question-text">计算：</div>
+          <div class="question-display" id="q-question-display"></div>
+        </div>
+
+        <div class="answer-area">
+          <div class="answer-row">
+            <span class="answer-label">我的答案 = </span>
+            <input type="text" id="q-answer-input" class="answer-input"
+                   placeholder="例: 3/4 或 1 2/3" inputmode="text" autocomplete="off">
+          </div>
+          <div class="answer-actions">
+            <button class="btn-secondary" onclick="app.submitQuizAnswer()">✅ 提交</button>
+            <button class="btn-secondary btn-camera" onclick="app.openCamera('quiz')">📷 拍照</button>
+            <button class="btn-secondary btn-skip" onclick="app.skipQuizQuestion()">⏭️ 跳过</button>
+          </div>
+        </div>
+
+        <div id="q-feedback" class="feedback-area hidden">
+          <div class="feedback-header" id="q-feedback-header"></div>
+          <div class="feedback-detail" id="q-feedback-detail"></div>
+        </div>
+
+        <button id="q-next-btn" class="btn-primary btn-large hidden" onclick="app.nextQuizQuestion()">下一题 →</button>
+      </div>
+    </section>
+
+    <!-- ===== 测验结果 ===== -->
+    <section id="page-results" class="page">
+      <div class="page-header">
+        <h2>📊 测验结果</h2>
+      </div>
+      <div class="page-body">
+        <div class="results-summary" id="results-summary">
+          <div class="result-score" id="result-score-big">0/0</div>
+          <div class="result-percent" id="result-percent">0%</div>
+          <div class="result-msg" id="result-msg">继续加油！</div>
+        </div>
+        <div id="ai-analysis" class="ai-analysis-box hidden">
+          <div class="analysis-header">🤖 AI 分析报告</div>
+          <div class="analysis-content" id="ai-analysis-content"></div>
+        </div>
+        <div class="result-questions" id="result-questions"></div>
+        <div class="result-actions">
+          <button class="btn-primary" onclick="app.navigate('home')">🏠 返回首页</button>
+          <button class="btn-secondary" id="result-retry-btn" onclick="app.retryQuiz()">🔄 再测一次</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 历史记录 ===== -->
+    <section id="page-history" class="page">
+      <div class="page-header">
+        <button class="btn-back" onclick="app.navigate('home')">← 返回</button>
+        <h2>📊 练习记录</h2>
+      </div>
+      <div class="page-body">
+        <div class="history-filters">
+          <button class="btn-filter active" data-filter="all" onclick="app.filterHistory('all')">全部</button>
+          <button class="btn-filter" data-filter="practice" onclick="app.filterHistory('practice')">单项</button>
+          <button class="btn-filter" data-filter="quiz" onclick="app.filterHistory('quiz')">测验</button>
+        </div>
+        <div id="history-list" class="history-list">
+          <p class="empty-state">暂无记录</p>
+        </div>
+        <button class="btn-secondary" onclick="app.clearHistory()">🗑️ 清空记录</button>
+      </div>
+    </section>
+
+    <!-- ===== 设置 ===== -->
+    <section id="page-settings" class="page">
+      <div class="page-header">
+        <button class="btn-back" onclick="app.navigate('home')">← 返回</button>
+        <h2>⚙️ 设置</h2>
+      </div>
+      <div class="page-body">
+        <div class="section">
+          <h3>AI 接口配置</h3>
+          <div class="form-group">
+            <label>API 地址</label>
+            <input type="text" id="setting-api-url" class="form-input"
+                   placeholder="https://api.anthropic.com/v1/messages">
+          </div>
+          <div class="form-group">
+            <label>API Key</label>
+            <input type="password" id="setting-api-key" class="form-input"
+                   placeholder="sk-ant-...">
+          </div>
+          <div class="form-group">
+            <label>模型</label>
+            <select id="setting-model" class="form-input">
+              <option value="claude-sonnet-4-6">Claude Sonnet 4.6 (推荐)</option>
+              <option value="claude-haiku-4-5">Claude Haiku 4.5 (快速省token)</option>
+              <option value="claude-opus-4-8">Claude Opus 4.8 (最强)</option>
+              <option value="gpt-4o">GPT-4o</option>
+              <option value="gpt-4o-mini">GPT-4o-mini (快速省token)</option>
+              <option value="deepseek-chat">DeepSeek Chat</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>API 提供商</label>
+            <select id="setting-provider" class="form-input">
+              <option value="openai">OpenAI 兼容格式</option>
+              <option value="anthropic">Anthropic 格式</option>
+            </select>
+          </div>
+          <div class="form-info" id="vision-note">
+            💡 可使用 Netlify 环境变量或在此填写。开启 AI 引导和拍照识别需要 API Key。<br>
+            📷 <span id="vision-support-status">部分模型</span>支持拍照识别。模型更换后下方状态会更新。
+          </div>
+          <div id="model-vision-badge" style="padding:8px 14px;border-radius:10px;font-size:0.85rem;font-weight:600;margin-bottom:14px;">
+            加载中...
+          </div>
+        </div>
+        <div class="section">
+          <h3>Token 优化选项</h3>
+          <label class="toggle-row">
+            <span>AI 引导时使用精简回复</span>
+            <input type="checkbox" id="setting-terse" checked>
+            <span class="toggle-switch"></span>
+          </label>
+          <label class="toggle-row">
+            <span>本地生成题目（节省token）</span>
+            <input type="checkbox" id="setting-local-gen" checked>
+            <span class="toggle-switch"></span>
+          </label>
+        </div>
+        <div class="section">
+          <h3>数据</h3>
+          <div class="info-row">
+            <span>已练习题目数</span>
+            <span id="stat-total-questions">0</span>
+          </div>
+          <div class="info-row">
+            <span>正确率</span>
+            <span id="stat-accuracy">0%</span>
+          </div>
+          <button class="btn-secondary" onclick="app.saveSettings()">💾 保存设置</button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ========== SCRIPTS ========== -->
+  <script src="js/fraction-engine.js"></script>
+  <script src="js/ai-service.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
