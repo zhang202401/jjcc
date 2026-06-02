@@ -35,6 +35,25 @@ const FractionEngine = (() => {
     return multiples.join('、');
   }
 
+  // ──── Helper: short division for GCD (短除法) ────
+  function getShortDivision(num1, num2) {
+    let x = Math.abs(num1), y = Math.abs(num2);
+    const divisors = [];
+    let d = 2;
+    while (d <= Math.min(x, y)) {
+      if (x % d === 0 && y % d === 0) {
+        divisors.push(d);
+        x /= d;
+        y /= d;
+        d = 2;
+      } else {
+        d++;
+      }
+    }
+    const gcd = divisors.reduce((p, v) => p * v, 1);
+    return { divisors, gcd, finalX: x, finalY: y };
+  }
+
   // ──── Fraction Object ────
   class Fraction {
     constructor(numerator, denominator = 1) {
@@ -372,17 +391,27 @@ const FractionEngine = (() => {
         answer = a.simplified();
         const g = gcd(a.n, a.d);
         if (g > 1) {
+          const sd = getShortDivision(a.n, a.d);
+          // Build short division visual lines
+          const divLines = [];
+          let cx = a.n, cy = a.d;
+          for (const div of sd.divisors) {
+            divLines.push(`  ÷ ${div}  ${cx}  ${cy}`);
+            cx /= div;
+            cy /= div;
+          }
+          divLines.push(`        ${cx}  ${cy}`);
           steps = [
-            `① 列${a.n}的因数→ ${listFactors(a.n)}`,
-            `② 列${a.d}的因数→ ${listFactors(a.d)}`,
-            `③ 最大公因数→ ${g}`,
-            `④ 约分→ （${a.n}÷${g}）/（${a.d}÷${g}）= ${a.n/g}/${a.d/g}`,
+            `① 用短除法求 ${a.n} 和 ${a.d} 的最大公因数：`,
+            ...divLines,
+            `② 最大公因数 = ${sd.divisors.join(' × ')} = ${g}`,
+            `③ 约分→ （${a.n}÷${g}）/（${a.d}÷${g}）= ${a.n/g}/${a.d/g}`,
             `✅ 答案：${answer.toString()}`
           ];
         } else {
           steps = [
-            `① ${a.n}和${a.d}的最大公约数为 1`,
-            `② 分子分母互质，已是最简`,
+            `① 短除法找公因数→ 没有公共质因数`,
+            `② 最大公因数 = 1，分子分母互质，已是最简`,
             `✅ 答案：${answer.toString()}`
           ];
         }
@@ -526,7 +555,7 @@ const FractionEngine = (() => {
   function typeLabel(type) { return OPERATIONS[type]?.label || type; }
   function typeSymbol(type) { return OPERATIONS[type]?.symbol || '?'; }
 
-  return { Fraction, parseInput, parseTwoInputs, generateQuestion, generateQuestions, gradeAnswer, gradeCommonDenAnswer, typeLabel, typeSymbol, OPERATIONS, DIFFICULTY, gcd, lcm, op, listFactors, listMultiples };
+  return { Fraction, parseInput, parseTwoInputs, generateQuestion, generateQuestions, gradeAnswer, gradeCommonDenAnswer, typeLabel, typeSymbol, OPERATIONS, DIFFICULTY, gcd, lcm, op, listFactors, listMultiples, getShortDivision };
 })();
 
 if (typeof module !== 'undefined' && module.exports) { module.exports = FractionEngine; }

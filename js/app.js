@@ -432,6 +432,18 @@
       this.saveProgress();
     },
 
+    getQuizHint() {
+      if (state.quizAnswered) {
+        this.showToast('本题已作答，翻看下方步骤回顾吧', '');
+        return;
+      }
+      const q = state.quizQuestions[state.quizIndex];
+      $('q-hint-box').classList.remove('hidden');
+      $('q-hint-content').innerHTML = q.steps.map(line =>
+        `<div class="step">${line}</div>`
+      ).join('');
+    },
+
     nextQuizQuestion() {
       state.quizIndex++;
       if (state.quizIndex >= state.quizQuestions.length) {

@@ -350,6 +350,7 @@
           <div class="answer-actions">
             <button class="btn-secondary" onclick="app.submitQuizAnswer()">✅ 提交</button>
             <button class="btn-secondary btn-camera" onclick="app.openCamera('quiz')">📷 拍照</button>
+            <button class="btn-secondary btn-hint" onclick="app.getQuizHint()">💡 提示</button>
             <button class="btn-secondary btn-skip" onclick="app.skipQuizQuestion()">⏭️ 跳过</button>
           </div>
         </div>
@@ -357,6 +358,12 @@
         <div id="q-feedback" class="feedback-area hidden">
           <div class="feedback-header" id="q-feedback-header"></div>
           <div class="feedback-detail" id="q-feedback-detail"></div>
+          <div class="feedback-steps" id="q-feedback-steps"></div>
+        </div>
+
+        <div id="q-hint-box" class="hint-box hidden">
+          <div class="hint-header">💡 解题过程</div>
+          <div class="hint-content" id="q-hint-content"></div>
         </div>
 
         <button id="q-next-btn" class="btn-primary btn-large hidden" onclick="app.nextQuizQuestion()">下一题 →</button>
